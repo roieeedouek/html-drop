@@ -11,7 +11,47 @@ Drop a file → give it a name → it's live on the internet in ~30 seconds.
 3. The backend pushes it to a GitHub repository via the GitHub API
 4. GitHub Pages serves it automatically at your configured URL
 
-## Setup
+## Run with Docker (quickest)
+
+The official image is published to GitHub Container Registry:
+
+```bash
+docker run -p 3000:3000 \
+  -e GITHUB_TOKEN=ghp_yourTokenHere \
+  -e GITHUB_OWNER=your-github-username \
+  -e GITHUB_REPO=pages \
+  -e GITHUB_BRANCH=main \
+  -e PAGES_BASE_URL=https://your-github-username.github.io/pages \
+  ghcr.io/roieeedouek/html-drop:latest
+```
+
+Open **http://localhost:3000** — that's it.
+
+Or with a `.env` file:
+
+```bash
+docker run -p 3000:3000 --env-file .env ghcr.io/roieeedouek/html-drop:latest
+```
+
+Or with Docker Compose — create a `compose.yml`:
+
+```yaml
+services:
+  html-drop:
+    image: ghcr.io/roieeedouek/html-drop:latest
+    ports:
+      - "3000:3000"
+    env_file: .env
+    restart: unless-stopped
+```
+
+```bash
+docker compose up -d
+```
+
+---
+
+## Setup (run from source)
 
 ### 1. Create a target GitHub repo
 
@@ -64,6 +104,7 @@ Just drop a new file with the same name. The app detects the existing file and u
 
 ```
 html-drop/
+├── Dockerfile
 ├── server.js          # Express server + GitHub API integration
 ├── public/
 │   └── index.html     # Drag-and-drop UI (single file, no build)
