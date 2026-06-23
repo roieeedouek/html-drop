@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTML Drop</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f13;
+      --surface: #1a1a24;
+      --border: #2e2e42;
+      --border-active: #6366f1;
+      --text: #e2e2f0;
+      --muted: #6b6b8a;
+      --accent: #6366f1;
+      --accent-hover: #4f52d8;
+      --success: #22c55e;
+      --error: #ef4444;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 48px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      position: relative;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.drag-over {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.06);
+    }
+
+    .drop-zone.has-file {
+      border-style: solid;
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.08);
+    }
+
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .drop-icon {
+      font-size: 2rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .drop-label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .drop-label strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .file-info {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.875rem;
+    }
+
+    .file-info.visible { display: flex; }
+
+    .file-icon {
+      width: 36px;
+      height: 36px;
+      background: rgba(99, 102, 241, 0.15);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .file-name {
+      font-weight: 500;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-size { color: var(--muted); font-size: 0.8rem; }
+
+    .remove-btn {
+      margin-left: auto;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 1rem;
+      padding: 4px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .remove-btn:hover { color: var(--error); }
+
+    label.field-label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus { border-color: var(--accent); }
+    input[type="text"]::placeholder { color: var(--muted); }
+
+    .url-preview {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .url-preview span { color: var(--accent); }
+
+    button.deploy-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    button.deploy-btn:hover:not(:disabled) { background: var(--accent-hover); }
+    button.deploy-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .status {
+      display: none;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .status.success {
+      display: block;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: var(--success);
+    }
+
+    .status.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: var(--error);
+    }
+
+    .status a {
+      color: var(--success);
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <h1>HTML Drop</h1>
+  <p class="subtitle">Drop an HTML file and ship it to GitHub Pages instantly.</p>
+
+  <div class="card">
+    <!-- Drop zone -->
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" accept=".html,.htm" />
+      <span class="drop-icon">📄</span>
+      <p class="drop-label">
+        <strong>Click or drag an HTML file here</strong><br>
+        Only .html files are accepted
+      </p>
+    </div>
+
+    <!-- File info (shown after selection) -->
+    <div class="file-info" id="fileInfo">
+      <div class="file-icon">📄</div>
+      <div>
+        <div class="file-name" id="fileName"></div>
+        <div class="file-size" id="fileSize"></div>
+      </div>
+      <button class="remove-btn" id="removeBtn" title="Remove file">✕</button>
+    </div>
+
+    <!-- Page name -->
+    <div>
+      <label class="field-label" for="pageName">Page name</label>
+      <input type="text" id="pageName" placeholder="my-page" maxlength="80" />
+      <div class="url-preview" id="urlPreview"></div>
+    </div>
+
+    <!-- Deploy -->
+    <button class="deploy-btn" id="deployBtn" disabled>Deploy to GitHub Pages</button>
+
+    <!-- Status -->
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    let selectedFile = null;
+    let pagesBase = '';
+
+    // Fetch base URL from server config
+    fetch('/config-check').catch(() => {});
+
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const removeBtn = document.getElementById('removeBtn');
+    const pageName = document.getElementById('pageName');
+    const urlPreview = document.getElementById('urlPreview');
+    const deployBtn = document.getElementById('deployBtn');
+    const status = document.getElementById('status');
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function slugify(s) {
+      return s.replace(/\.html?$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+
+    function setFile(file) {
+      if (!file) return;
+      if (!file.name.match(/\.html?$/i)) {
+        showStatus('error', 'Only .html files are accepted.');
+        return;
+      }
+      selectedFile = file;
+      dropZone.style.display = 'none';
+      fileInfo.classList.add('visible');
+      fileName.textContent = file.name;
+      fileSize.textContent = formatSize(file.size);
+
+      if (!pageName.value.trim()) {
+        pageName.value = slugify(file.name);
+      }
+      updatePreview();
+      deployBtn.disabled = false;
+      clearStatus();
+    }
+
+    function clearFile() {
+      selectedFile = null;
+      fileInput.value = '';
+      dropZone.style.display = '';
+      fileInfo.classList.remove('visible');
+      deployBtn.disabled = true;
+      urlPreview.textContent = '';
+    }
+
+    function updatePreview() {
+      const slug = slugify(pageName.value.trim() || 'page');
+      urlPreview.innerHTML = `URL: <span>…/${slug}.html</span>`;
+    }
+
+    function showStatus(type, html) {
+      status.className = `status ${type}`;
+      status.innerHTML = html;
+    }
+
+    function clearStatus() {
+      status.className = 'status';
+      status.textContent = '';
+    }
+
+    // Drag & drop
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file) setFile(file);
+    });
+
+    fileInput.addEventListener('change', () => setFile(fileInput.files[0]));
+    removeBtn.addEventListener('click', clearFile);
+    pageName.addEventListener('input', updatePreview);
+
+    deployBtn.addEventListener('click', async () => {
+      if (!selectedFile) return;
+
+      deployBtn.disabled = true;
+      deployBtn.innerHTML = '<span class="spinner"></span>Deploying…';
+      clearStatus();
+
+      const form = new FormData();
+      form.append('file', selectedFile, selectedFile.name);
+      form.append('name', pageName.value.trim() || slugify(selectedFile.name));
+
+      try {
+        const res = await fetch('/upload', { method: 'POST', body: form });
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          showStatus('error', `Error: ${data.error || 'Unknown error'}`);
+        } else {
+          showStatus('success',
+            `Deployed! Your page will be live in ~30s at:<br><br>` +
+            `<a href="${data.url}" target="_blank" rel="noopener">${data.url}</a>`
+          );
+          clearFile();
+          pageName.value = '';
+        }
+      } catch (e) {
+        showStatus('error', `Network error: ${e.message}`);
+      } finally {
+        deployBtn.disabled = false;
+        deployBtn.textContent = 'Deploy to GitHub Pages';
+      }
+    });
+  </script>
+</body>
+</html>
