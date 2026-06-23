@@ -10,14 +10,16 @@
     :root {
       --bg: #0f0f13;
       --surface: #1a1a24;
+      --surface2: #14141c;
       --border: #2e2e42;
-      --border-active: #6366f1;
       --text: #e2e2f0;
       --muted: #6b6b8a;
       --accent: #6366f1;
       --accent-hover: #4f52d8;
       --success: #22c55e;
       --error: #ef4444;
+      --error-bg: rgba(239,68,68,0.08);
+      --error-border: rgba(239,68,68,0.25);
     }
 
     body {
@@ -28,57 +30,52 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 24px;
+      padding: 48px 24px 64px;
     }
 
     h1 {
       font-size: 1.5rem;
       font-weight: 600;
       letter-spacing: -0.02em;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       color: #fff;
     }
 
     .subtitle {
       color: var(--muted);
       font-size: 0.875rem;
-      margin-bottom: 40px;
+      margin-bottom: 36px;
       text-align: center;
     }
 
     .card {
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 32px;
+      padding: 28px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
+    .card + .card { margin-top: 16px; }
+
+    /* ── Drop zone ── */
     .drop-zone {
       border: 2px dashed var(--border);
       border-radius: 12px;
-      padding: 48px 24px;
+      padding: 44px 24px;
       text-align: center;
       cursor: pointer;
       transition: border-color 0.15s, background 0.15s;
       position: relative;
     }
 
-    .drop-zone:hover,
-    .drop-zone.drag-over {
+    .drop-zone:hover, .drop-zone.drag-over {
       border-color: var(--accent);
-      background: rgba(99, 102, 241, 0.06);
-    }
-
-    .drop-zone.has-file {
-      border-style: solid;
-      border-color: var(--accent);
-      background: rgba(99, 102, 241, 0.08);
+      background: rgba(99,102,241,0.06);
     }
 
     .drop-zone input[type="file"] {
@@ -90,76 +87,43 @@
       height: 100%;
     }
 
-    .drop-icon {
-      font-size: 2rem;
-      margin-bottom: 12px;
-      display: block;
-    }
+    .drop-icon { font-size: 2rem; margin-bottom: 10px; display: block; }
 
-    .drop-label {
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.5;
-    }
+    .drop-label { font-size: 0.875rem; color: var(--muted); line-height: 1.5; }
+    .drop-label strong { color: var(--text); font-weight: 500; }
 
-    .drop-label strong {
-      color: var(--text);
-      font-weight: 500;
-    }
-
-    .file-info {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.875rem;
-    }
-
+    /* ── Selected file row ── */
+    .file-info { display: none; align-items: center; gap: 10px; font-size: 0.875rem; }
     .file-info.visible { display: flex; }
 
     .file-icon {
-      width: 36px;
-      height: 36px;
-      background: rgba(99, 102, 241, 0.15);
+      width: 34px; height: 34px;
+      background: rgba(99,102,241,0.15);
       border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0;
     }
 
-    .file-name {
-      font-weight: 500;
-      color: var(--text);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
+    .file-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .file-size { color: var(--muted); font-size: 0.8rem; }
 
-    .remove-btn {
-      margin-left: auto;
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--muted);
-      font-size: 1rem;
-      padding: 4px;
-      border-radius: 4px;
-      flex-shrink: 0;
+    .icon-btn {
+      background: none; border: none; cursor: pointer;
+      color: var(--muted); font-size: 1rem;
+      padding: 4px; border-radius: 4px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: color 0.12s;
     }
+    .icon-btn:hover { color: var(--text); }
+    .icon-btn.danger:hover { color: var(--error); }
 
-    .remove-btn:hover { color: var(--error); }
+    .remove-btn { margin-left: auto; }
 
-    label.field-label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+    /* ── Field ── */
+    .field-label {
+      display: block; font-size: 0.75rem; color: var(--muted);
+      margin-bottom: 6px; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.05em;
     }
 
     input[type="text"] {
@@ -168,91 +132,120 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       color: var(--text);
-      padding: 10px 14px;
+      padding: 9px 12px;
       font-size: 0.9rem;
       outline: none;
       transition: border-color 0.15s;
     }
-
     input[type="text"]:focus { border-color: var(--accent); }
     input[type="text"]::placeholder { color: var(--muted); }
 
     .url-preview {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 6px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      font-size: 0.74rem; color: var(--muted);
+      margin-top: 5px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-
     .url-preview span { color: var(--accent); }
 
-    button.deploy-btn {
-      width: 100%;
-      padding: 12px;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
+    /* ── Buttons ── */
+    .deploy-btn {
+      width: 100%; padding: 11px;
+      background: var(--accent); color: #fff;
+      border: none; border-radius: 10px;
+      font-size: 0.9rem; font-weight: 600;
       cursor: pointer;
       transition: background 0.15s, opacity 0.15s;
     }
+    .deploy-btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .deploy-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    button.deploy-btn:hover:not(:disabled) { background: var(--accent-hover); }
-    button.deploy-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .status {
-      display: none;
-      border-radius: 10px;
-      padding: 14px 16px;
-      font-size: 0.875rem;
-      line-height: 1.5;
-    }
-
+    /* ── Status ── */
+    .status { display: none; border-radius: 10px; padding: 12px 14px; font-size: 0.85rem; line-height: 1.5; }
     .status.success {
       display: block;
-      background: rgba(34, 197, 94, 0.1);
-      border: 1px solid rgba(34, 197, 94, 0.3);
-      color: var(--success);
+      background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.25); color: var(--success);
     }
-
     .status.error {
       display: block;
-      background: rgba(239, 68, 68, 0.1);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      color: var(--error);
+      background: var(--error-bg); border: 1px solid var(--error-border); color: var(--error);
+    }
+    .status a { color: var(--success); font-weight: 600; word-break: break-all; }
+
+    /* ── Pages panel ── */
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 2px;
+    }
+    .panel-title { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+    .panel-count { font-size: 0.75rem; color: var(--muted); }
+
+    .pages-list {
+      display: flex; flex-direction: column; gap: 2px;
+      min-height: 40px;
     }
 
-    .status a {
-      color: var(--success);
-      font-weight: 600;
-      word-break: break-all;
+    .pages-empty {
+      text-align: center; color: var(--muted); font-size: 0.85rem;
+      padding: 20px 0;
     }
 
+    .page-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      transition: background 0.1s;
+      min-width: 0;
+    }
+    .page-row:hover { background: rgba(255,255,255,0.04); }
+
+    .page-name {
+      flex: 1; min-width: 0;
+      font-size: 0.875rem; font-weight: 500;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .page-name-input {
+      flex: 1; min-width: 0;
+      background: var(--bg);
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 4px 8px;
+      font-size: 0.875rem;
+      outline: none;
+    }
+
+    .page-actions { display: flex; gap: 2px; flex-shrink: 0; }
+
+    .page-row.deleting { opacity: 0.4; pointer-events: none; }
+    .page-row.saving  { opacity: 0.6; pointer-events: none; }
+
+    /* ── Spinner ── */
     .spinner {
       display: inline-block;
-      width: 14px;
-      height: 14px;
-      border: 2px solid rgba(255,255,255,0.3);
+      width: 13px; height: 13px;
+      border: 2px solid rgba(255,255,255,0.25);
       border-top-color: #fff;
       border-radius: 50%;
       animation: spin 0.6s linear infinite;
-      margin-right: 8px;
+      margin-right: 7px;
       vertical-align: middle;
     }
-
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-row {
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px 0; color: var(--muted); font-size: 0.85rem; gap: 8px;
+    }
+    .loading-row .spinner { border-top-color: var(--muted); }
   </style>
 </head>
 <body>
   <h1>HTML Drop</h1>
   <p class="subtitle">Drop an HTML file and ship it to GitHub Pages instantly.</p>
 
+  <!-- Upload card -->
   <div class="card">
-    <!-- Drop zone -->
     <div class="drop-zone" id="dropZone">
       <input type="file" id="fileInput" accept=".html,.htm" />
       <span class="drop-icon">📄</span>
@@ -262,73 +255,70 @@
       </p>
     </div>
 
-    <!-- File info (shown after selection) -->
     <div class="file-info" id="fileInfo">
       <div class="file-icon">📄</div>
-      <div>
+      <div style="min-width:0">
         <div class="file-name" id="fileName"></div>
         <div class="file-size" id="fileSize"></div>
       </div>
-      <button class="remove-btn" id="removeBtn" title="Remove file">✕</button>
+      <button class="icon-btn danger remove-btn" id="removeBtn" title="Remove">✕</button>
     </div>
 
-    <!-- Page name -->
     <div>
       <label class="field-label" for="pageName">Page name</label>
       <input type="text" id="pageName" placeholder="my-page" maxlength="80" />
       <div class="url-preview" id="urlPreview"></div>
     </div>
 
-    <!-- Deploy -->
     <button class="deploy-btn" id="deployBtn" disabled>Deploy to GitHub Pages</button>
-
-    <!-- Status -->
     <div class="status" id="status"></div>
+  </div>
+
+  <!-- Pages management card -->
+  <div class="card" id="pagesCard">
+    <div class="panel-header">
+      <span class="panel-title">Deployed pages</span>
+      <span class="panel-count" id="pagesCount"></span>
+    </div>
+    <div class="pages-list" id="pagesList">
+      <div class="loading-row"><span class="spinner"></span> Loading…</div>
+    </div>
   </div>
 
   <script>
     let selectedFile = null;
-    let pagesBase = '';
 
-    // Fetch base URL from server config
-    fetch('/config-check').catch(() => {});
-
-    const dropZone = document.getElementById('dropZone');
-    const fileInput = document.getElementById('fileInput');
-    const fileInfo = document.getElementById('fileInfo');
-    const fileName = document.getElementById('fileName');
-    const fileSize = document.getElementById('fileSize');
-    const removeBtn = document.getElementById('removeBtn');
-    const pageName = document.getElementById('pageName');
-    const urlPreview = document.getElementById('urlPreview');
-    const deployBtn = document.getElementById('deployBtn');
-    const status = document.getElementById('status');
-
-    function formatSize(bytes) {
-      if (bytes < 1024) return bytes + ' B';
-      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    /* ── helpers ── */
+    function formatSize(b) {
+      if (b < 1024) return b + ' B';
+      if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+      return (b/1048576).toFixed(1) + ' MB';
     }
-
     function slugify(s) {
-      return s.replace(/\.html?$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      return s.replace(/\.html?$/i,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
     }
+
+    /* ── upload card ── */
+    const dropZone   = document.getElementById('dropZone');
+    const fileInput  = document.getElementById('fileInput');
+    const fileInfo   = document.getElementById('fileInfo');
+    const fileName   = document.getElementById('fileName');
+    const fileSize   = document.getElementById('fileSize');
+    const removeBtn  = document.getElementById('removeBtn');
+    const pageName   = document.getElementById('pageName');
+    const urlPreview = document.getElementById('urlPreview');
+    const deployBtn  = document.getElementById('deployBtn');
+    const status     = document.getElementById('status');
 
     function setFile(file) {
       if (!file) return;
-      if (!file.name.match(/\.html?$/i)) {
-        showStatus('error', 'Only .html files are accepted.');
-        return;
-      }
+      if (!file.name.match(/\.html?$/i)) { showStatus('error', 'Only .html files are accepted.'); return; }
       selectedFile = file;
       dropZone.style.display = 'none';
       fileInfo.classList.add('visible');
       fileName.textContent = file.name;
       fileSize.textContent = formatSize(file.size);
-
-      if (!pageName.value.trim()) {
-        pageName.value = slugify(file.name);
-      }
+      if (!pageName.value.trim()) pageName.value = slugify(file.name);
       updatePreview();
       deployBtn.disabled = false;
       clearStatus();
@@ -348,33 +338,18 @@
       urlPreview.innerHTML = `URL: <span>…/${slug}.html</span>`;
     }
 
-    function showStatus(type, html) {
-      status.className = `status ${type}`;
-      status.innerHTML = html;
-    }
+    function showStatus(type, html) { status.className = `status ${type}`; status.innerHTML = html; }
+    function clearStatus() { status.className = 'status'; status.textContent = ''; }
 
-    function clearStatus() {
-      status.className = 'status';
-      status.textContent = '';
-    }
-
-    // Drag & drop
     dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
     dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
-    dropZone.addEventListener('drop', e => {
-      e.preventDefault();
-      dropZone.classList.remove('drag-over');
-      const file = e.dataTransfer.files[0];
-      if (file) setFile(file);
-    });
-
+    dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('drag-over'); setFile(e.dataTransfer.files[0]); });
     fileInput.addEventListener('change', () => setFile(fileInput.files[0]));
     removeBtn.addEventListener('click', clearFile);
     pageName.addEventListener('input', updatePreview);
 
     deployBtn.addEventListener('click', async () => {
       if (!selectedFile) return;
-
       deployBtn.disabled = true;
       deployBtn.innerHTML = '<span class="spinner"></span>Deploying…';
       clearStatus();
@@ -384,18 +359,18 @@
       form.append('name', pageName.value.trim() || slugify(selectedFile.name));
 
       try {
-        const res = await fetch('/upload', { method: 'POST', body: form });
+        const res  = await fetch('/upload', { method: 'POST', body: form });
         const data = await res.json();
-
         if (!res.ok || data.error) {
           showStatus('error', `Error: ${data.error || 'Unknown error'}`);
         } else {
           showStatus('success',
-            `Deployed! Your page will be live in ~30s at:<br><br>` +
+            `Deployed! Live in ~30s at:<br><br>` +
             `<a href="${data.url}" target="_blank" rel="noopener">${data.url}</a>`
           );
           clearFile();
           pageName.value = '';
+          loadPages();
         }
       } catch (e) {
         showStatus('error', `Network error: ${e.message}`);
@@ -404,6 +379,149 @@
         deployBtn.textContent = 'Deploy to GitHub Pages';
       }
     });
+
+    /* ── pages management ── */
+    const pagesList  = document.getElementById('pagesList');
+    const pagesCount = document.getElementById('pagesCount');
+
+    async function loadPages() {
+      pagesList.innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading…</div>';
+      pagesCount.textContent = '';
+      try {
+        const res   = await fetch('/pages');
+        const pages = await res.json();
+        if (pages.error) { pagesList.innerHTML = `<div class="pages-empty">${pages.error}</div>`; return; }
+        renderPages(pages);
+      } catch (e) {
+        pagesList.innerHTML = `<div class="pages-empty">Failed to load pages</div>`;
+      }
+    }
+
+    function renderPages(pages) {
+      pagesCount.textContent = pages.length ? `${pages.length} page${pages.length > 1 ? 's' : ''}` : '';
+      if (!pages.length) {
+        pagesList.innerHTML = '<div class="pages-empty">No pages deployed yet</div>';
+        return;
+      }
+      pagesList.innerHTML = '';
+      pages.forEach(p => pagesList.appendChild(buildRow(p)));
+    }
+
+    function buildRow({ name, url }) {
+      const row = document.createElement('div');
+      row.className = 'page-row';
+      row.dataset.name = name;
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'page-name';
+      nameEl.title = name;
+      nameEl.textContent = name.replace(/\.html?$/, '');
+
+      const actions = document.createElement('div');
+      actions.className = 'page-actions';
+
+      // Open
+      const openBtn = mkBtn('↗', 'Open page', false);
+      openBtn.addEventListener('click', () => window.open(url, '_blank', 'noopener'));
+
+      // Rename
+      const renameBtn = mkBtn('✎', 'Rename', false);
+      renameBtn.addEventListener('click', () => startRename(row, name, url));
+
+      // Delete
+      const deleteBtn = mkBtn('✕', 'Delete', true);
+      deleteBtn.addEventListener('click', () => deletePage(row, name));
+
+      actions.append(openBtn, renameBtn, deleteBtn);
+      row.append(nameEl, actions);
+      return row;
+    }
+
+    function mkBtn(icon, title, isDanger) {
+      const b = document.createElement('button');
+      b.className = 'icon-btn' + (isDanger ? ' danger' : '');
+      b.title = title;
+      b.textContent = icon;
+      return b;
+    }
+
+    function startRename(row, oldName, oldUrl) {
+      const nameEl  = row.querySelector('.page-name');
+      const actions = row.querySelector('.page-actions');
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'page-name-input';
+      input.value = oldName.replace(/\.html?$/, '');
+      input.maxLength = 80;
+
+      const saveBtn   = mkBtn('✓', 'Save', false);
+      const cancelBtn = mkBtn('✕', 'Cancel', true);
+
+      nameEl.replaceWith(input);
+      actions.innerHTML = '';
+      actions.append(saveBtn, cancelBtn);
+      input.focus();
+      input.select();
+
+      async function doSave() {
+        const newVal = input.value.trim();
+        if (!newVal) return;
+        row.classList.add('saving');
+        try {
+          const res  = await fetch(`/pages/${encodeURIComponent(oldName)}/rename`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ newName: newVal }),
+          });
+          const data = await res.json();
+          if (data.error) { alert(`Rename failed: ${data.error}`); row.classList.remove('saving'); return; }
+          loadPages();
+        } catch (e) {
+          alert(`Network error: ${e.message}`);
+          row.classList.remove('saving');
+        }
+      }
+
+      function doCancel() {
+        input.replaceWith(nameEl);
+        actions.innerHTML = '';
+        const openBtn   = mkBtn('↗', 'Open page', false);
+        const renameBtn = mkBtn('✎', 'Rename', false);
+        const deleteBtn = mkBtn('✕', 'Delete', true);
+        openBtn.addEventListener('click', () => window.open(oldUrl, '_blank', 'noopener'));
+        renameBtn.addEventListener('click', () => startRename(row, oldName, oldUrl));
+        deleteBtn.addEventListener('click', () => deletePage(row, oldName));
+        actions.append(openBtn, renameBtn, deleteBtn);
+      }
+
+      saveBtn.addEventListener('click', doSave);
+      cancelBtn.addEventListener('click', doCancel);
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') doSave();
+        if (e.key === 'Escape') doCancel();
+      });
+    }
+
+    async function deletePage(row, name) {
+      if (!confirm(`Delete "${name}"?\n\nThis removes it from GitHub — the page will go offline.`)) return;
+      row.classList.add('deleting');
+      try {
+        const res  = await fetch(`/pages/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.error) { alert(`Delete failed: ${data.error}`); row.classList.remove('deleting'); return; }
+        row.remove();
+        // update count
+        const remaining = pagesList.querySelectorAll('.page-row').length;
+        pagesCount.textContent = remaining ? `${remaining} page${remaining > 1 ? 's' : ''}` : '';
+        if (!remaining) pagesList.innerHTML = '<div class="pages-empty">No pages deployed yet</div>';
+      } catch (e) {
+        alert(`Network error: ${e.message}`);
+        row.classList.remove('deleting');
+      }
+    }
+
+    loadPages();
   </script>
 </body>
 </html>
